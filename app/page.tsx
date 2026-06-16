@@ -10,6 +10,29 @@ type AccessState = {
 
 const HISTORY_KEY = "slicky_message_history";
 
+const LIVE_USERS = [
+  "Emily in London just asked Slicky",
+  "Jake in New York unlocked more",
+  "Mia in Los Angeles got a reading",
+  "Sarah in Toronto came back again",
+  "Tom in Manchester revealed more",
+  "Ava in Dublin is using Slicky",
+  "Jess in Sydney just asked again",
+  "Liam in Melbourne unlocked a reveal",
+  "Sophie in Paris got curious",
+  "Noah in Berlin just came back",
+  "Isabella in Miami asked Slicky",
+  "Lucas in Chicago unlocked more",
+  "Ella in Auckland got a reading",
+  "Mason in Vancouver came back again",
+  "Chloe in Singapore revealed more",
+  "Harper in Dubai is using Slicky",
+  "Jack in Glasgow just asked again",
+  "Amelia in Rome unlocked a reveal",
+  "Oliver in Amsterdam got curious",
+  "Grace in Cape Town just came back",
+];
+
 export default function HomePage() {
   const [name, setName] = useState("");
   const [suburb, setSuburb] = useState("");
@@ -30,7 +53,7 @@ export default function HomePage() {
     return name.trim().length > 0 && suburb.trim().length > 0;
   }, [name, suburb]);
 
-  function getMessageHistory() {
+  function getMessageHistory(): string[] {
     if (typeof window === "undefined") return [];
 
     try {
@@ -47,7 +70,6 @@ export default function HomePage() {
 
     const history = getMessageHistory();
     const updatedHistory = [...history, nextMessage].slice(-10);
-
     localStorage.setItem(HISTORY_KEY, JSON.stringify(updatedHistory));
   }
 
@@ -81,16 +103,16 @@ export default function HomePage() {
 
     let index = 0;
 
-    const interval = setInterval(() => {
+    const interval = window.setInterval(() => {
       index += 1;
       setDisplayedText(message.slice(0, index));
 
       if (index >= message.length) {
-        clearInterval(interval);
+        window.clearInterval(interval);
       }
     }, 30);
 
-    return () => clearInterval(interval);
+    return () => window.clearInterval(interval);
   }, [message]);
 
   const isLocked =
@@ -146,14 +168,9 @@ export default function HomePage() {
 
       if (!access.freeUsed) {
         await fetch("/api/use-free-reading", { method: "POST" });
-
-        setAccess((prev) => ({
-          ...prev,
-          freeUsed: true,
-        }));
+        setAccess((prev) => ({ ...prev, freeUsed: true }));
       } else if (access.paidUnlocks > 0 && !access.subscriptionActive) {
         await fetch("/api/use-paid-unlock", { method: "POST" });
-
         setAccess((prev) => ({
           ...prev,
           paidUnlocks: Math.max(0, prev.paidUnlocks - 1),
@@ -168,7 +185,7 @@ export default function HomePage() {
     }
   }
 
-  async function handleCheckout(type: "single" | "sub") {
+  async function handleCheckout() {
     if (!acceptedTerms) {
       alert("Please accept the Terms & Conditions and Privacy Policy first.");
       return;
@@ -181,7 +198,7 @@ export default function HomePage() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          type,
+          type: "single",
           name: name.trim(),
           suburb: suburb.trim(),
           acceptedTerms: true,
@@ -201,98 +218,81 @@ export default function HomePage() {
   }
 
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        background:
-          "radial-gradient(circle at top, #1a1a1a 0%, #0d0d0d 45%, #050505 100%)",
-        color: "#f5f5f5",
-        padding: "40px 20px",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <div
-        style={{
-          width: "100%",
-          maxWidth: "760px",
-          border: "1px solid rgba(255,255,255,0.12)",
-          background: "rgba(255,255,255,0.04)",
-          borderRadius: "22px",
-          padding: "36px",
-          boxShadow: "0 20px 60px rgba(0,0,0,0.45)",
-        }}
-      >
-        <div style={{ textAlign: "center", marginBottom: "28px" }}>
-          <h1 style={{ fontSize: "48px", marginBottom: "10px" }}>
-            Slicky Micky
-          </h1>
-          <p style={{ opacity: 0.8 }}>
-            Someone is noticing you more than you think.
+    <main className="page">
+      <div className="liveBox">
+        <div className="liveTitle">Live users worldwide</div>
+
+        <div className="liveWindow">
+          <div className="liveScroll">
+            {[...LIVE_USERS, ...LIVE_USERS].map((item, index) => (
+              <div className="liveItem" key={`${item}-${index}`}>
+                {item}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <section className="card">
+        <div className="header">
+          <div className="eyebrow">Slide into my DMs</div>
+
+          <h1>Slicky Micky</h1>
+
+          <p className="tagline">Slicky knows you, more than you think.</p>
+
+          <p className="subtext">
+            Enter your name and suburb. Slicky will tell you who has been
+            noticing.
           </p>
         </div>
 
-        <div style={{ display: "grid", gap: "12px" }}>
+        <div className="form">
           <input
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(event) => setName(event.target.value)}
             placeholder="Your name"
-            style={{
-              padding: "14px",
-              borderRadius: "10px",
-              border: "1px solid rgba(255,255,255,0.2)",
-              background: "transparent",
-              color: "#fff",
-            }}
           />
 
           <input
             value={suburb}
-            onChange={(e) => setSuburb(e.target.value)}
+            onChange={(event) => setSuburb(event.target.value)}
             placeholder="Your suburb"
-            style={{
-              padding: "14px",
-              borderRadius: "10px",
-              border: "1px solid rgba(255,255,255,0.2)",
-              background: "transparent",
-              color: "#fff",
-            }}
           />
 
           <button
             onClick={handleGenerate}
             disabled={loading || !canSubmit || isLocked}
-            style={{
-              padding: "14px",
-              borderRadius: "10px",
-              border: "none",
-              cursor:
-                loading || !canSubmit || isLocked ? "not-allowed" : "pointer",
-              background: "#ffffff",
-              color: "#000",
-              fontWeight: 600,
-              opacity: loading || !canSubmit || isLocked ? 0.7 : 1,
-            }}
           >
             {loading
-              ? "Reading..."
+              ? "Slicky is looking..."
               : isLocked
-              ? "Message Locked"
-              : "Reveal Message"}
+              ? "Slicky found more"
+              : "Ask Slicky"}
           </button>
         </div>
 
         {displayedText && (
-          <div
-            style={{
-              marginTop: "30px",
-              fontSize: "26px",
-              textAlign: "center",
-              minHeight: "80px",
-            }}
-          >
-            {displayedText}
+          <div className="result">
+            <div className="message">{displayedText}</div>
+
+            {access.freeUsed &&
+              access.paidUnlocks === 0 &&
+              !access.subscriptionActive && (
+                <div className="lockedBox">
+                  <p className="lockedTitle">Slicky found more...</p>
+
+                  <div className="lockedItems">
+                    <p>🔒 Why they noticed you</p>
+                    <p>🔒 The moment they keep replaying</p>
+                    <p>🔒 What they have not said out loud</p>
+                  </div>
+
+                  <button onClick={() => setShowPaywall(true)}>
+                    Reveal what Slicky found — $2.50
+                  </button>
+                </div>
+              )}
           </div>
         )}
 
@@ -301,14 +301,8 @@ export default function HomePage() {
           access.freeUsed &&
           !access.subscriptionActive &&
           access.paidUnlocks > 0 && (
-            <div
-              style={{
-                marginTop: "30px",
-                textAlign: "center",
-                fontSize: "18px",
-              }}
-            >
-              Your next message is unlocked. Reveal it now.
+            <div className="notice">
+              Slicky has unlocked something else. Ask again.
             </div>
           )}
 
@@ -316,141 +310,303 @@ export default function HomePage() {
           isHydrated &&
           !access.subscriptionActive &&
           access.paidUnlocks === 0 && (
-            <div style={{ marginTop: "30px", textAlign: "center" }}>
-              <p>Your next message is locked.</p>
+            <div className="paywall">
+              <h2>Slicky stopped there for a reason.</h2>
 
-              <div style={{ marginTop: "14px" }}>
-                <label
-                  style={{
-                    display: "flex",
-                    alignItems: "flex-start",
-                    justifyContent: "center",
-                    gap: "8px",
-                    fontSize: "12px",
-                    opacity: 0.75,
-                    marginBottom: "14px",
-                    cursor: "pointer",
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={acceptedTerms}
-                    onChange={(e) => setAcceptedTerms(e.target.checked)}
-                    style={{ marginTop: "2px" }}
-                  />
+              <p>Reveal the part Slicky held back.</p>
 
-                  <span>
-                    I agree to the{" "}
-                    <a
-                      href="/terms"
-                      target="_blank"
-                      style={{ color: "#fff", textDecoration: "underline" }}
-                    >
-                      Terms & Conditions
-                    </a>{" "}
-                    and{" "}
-                    <a
-                      href="/privacy"
-                      target="_blank"
-                      style={{ color: "#fff", textDecoration: "underline" }}
-                    >
-                      Privacy Policy
-                    </a>
-                    .
-                  </span>
-                </label>
+              <label className="terms">
+                <input
+                  type="checkbox"
+                  checked={acceptedTerms}
+                  onChange={(event) => setAcceptedTerms(event.target.checked)}
+                />
 
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "12px",
-                    justifyContent: "center",
-                    marginTop: "10px",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  <button
-                    onClick={() => handleCheckout("single")}
-                    disabled={!acceptedTerms}
-                    style={{
-                      padding: "14px 20px",
-                      borderRadius: "12px",
-                      border: "none",
-                      cursor: acceptedTerms ? "pointer" : "not-allowed",
-                      fontWeight: 700,
-                      fontSize: "16px",
-                      background: "#ffffff",
-                      color: "#000",
-                      opacity: acceptedTerms ? 1 : 0.45,
-                    }}
-                  >
-                    Unlock Next Message — $2.50
-                  </button>
+                <span>
+                  I agree to the{" "}
+                  <a href="/terms" target="_blank">
+                    Terms & Conditions
+                  </a>{" "}
+                  and{" "}
+                  <a href="/privacy" target="_blank">
+                    Privacy Policy
+                  </a>
+                  .
+                </span>
+              </label>
 
-                  <button
-                    onClick={() => handleCheckout("sub")}
-                    disabled={!acceptedTerms}
-                    style={{
-                      padding: "14px 20px",
-                      borderRadius: "12px",
-                      border: "1px solid rgba(255,255,255,0.3)",
-                      cursor: acceptedTerms ? "pointer" : "not-allowed",
-                      fontWeight: 700,
-                      fontSize: "16px",
-                      background: "transparent",
-                      color: "#fff",
-                      opacity: acceptedTerms ? 1 : 0.45,
-                    }}
-                  >
-                    Unlimited Messages
-                  </button>
-                </div>
-              </div>
+              <button onClick={handleCheckout} disabled={!acceptedTerms}>
+                Reveal what Slicky found — $2.50
+              </button>
             </div>
           )}
 
-        <footer
-          style={{
-            marginTop: "40px",
-            fontSize: "12px",
-            opacity: 0.55,
-            textAlign: "center",
-          }}
-        >
+        <footer>
           <p>This website is for entertainment purposes only.</p>
 
-          <div
-            style={{
-              marginTop: "10px",
-              display: "flex",
-              justifyContent: "center",
-              gap: "14px",
-              flexWrap: "wrap",
-            }}
-          >
-            <a
-              href="/terms"
-              style={{ color: "#fff", textDecoration: "underline" }}
-            >
-              Terms & Conditions
-            </a>
-
-            <a
-              href="/privacy"
-              style={{ color: "#fff", textDecoration: "underline" }}
-            >
-              Privacy Policy
-            </a>
-
-            <a
-              href="mailto:support@slickymicky.com"
-              style={{ color: "#fff", textDecoration: "underline" }}
-            >
-              Contact
-            </a>
+          <div className="footerLinks">
+            <a href="/terms">Terms & Conditions</a>
+            <a href="/privacy">Privacy Policy</a>
+            <a href="mailto:support@slickymicky.com">Contact</a>
           </div>
         </footer>
-      </div>
+      </section>
+
+      <style jsx>{`
+        .page {
+          min-height: 100vh;
+          background: radial-gradient(
+            circle at top,
+            #1a1a1a 0%,
+            #0d0d0d 45%,
+            #050505 100%
+          );
+          color: #f5f5f5;
+          padding: 40px 20px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          position: relative;
+          overflow: hidden;
+        }
+
+        .liveBox {
+          position: fixed;
+          top: 18px;
+          right: 18px;
+          width: 260px;
+          height: 140px;
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          background: rgba(0, 0, 0, 0.45);
+          border-radius: 16px;
+          padding: 14px;
+          z-index: 20;
+          box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+          backdrop-filter: blur(10px);
+        }
+
+        .liveTitle {
+          font-size: 12px;
+          font-weight: 800;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          margin-bottom: 10px;
+        }
+
+        .liveWindow {
+          height: 86px;
+          overflow: hidden;
+        }
+
+        .liveScroll {
+          animation: slickyScroll 18s linear infinite;
+        }
+
+        .liveItem {
+          font-size: 12px;
+          color: rgba(255, 255, 255, 0.72);
+          margin-bottom: 9px;
+          white-space: nowrap;
+        }
+
+        .card {
+          width: 100%;
+          max-width: 760px;
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          background: rgba(255, 255, 255, 0.04);
+          border-radius: 22px;
+          padding: 36px;
+          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+          position: relative;
+          z-index: 5;
+        }
+
+        .header {
+          text-align: center;
+          margin-bottom: 28px;
+        }
+
+        .eyebrow {
+          font-size: 13px;
+          opacity: 0.65;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          margin-bottom: 12px;
+        }
+
+        h1 {
+          font-size: 48px;
+          margin: 0 0 10px;
+        }
+
+        .tagline {
+          opacity: 0.82;
+          font-size: 18px;
+          line-height: 1.5;
+          margin: 0;
+        }
+
+        .subtext {
+          opacity: 0.55;
+          margin-top: 10px;
+          font-size: 14px;
+        }
+
+        .form {
+          display: grid;
+          gap: 12px;
+        }
+
+        input {
+          padding: 14px;
+          border-radius: 10px;
+          border: 1px solid rgba(255, 255, 255, 0.2);
+          background: transparent;
+          color: #fff;
+          font-size: 16px;
+          outline: none;
+        }
+
+        button {
+          padding: 15px;
+          border-radius: 10px;
+          border: none;
+          cursor: pointer;
+          background: #ffffff;
+          color: #000;
+          font-weight: 800;
+          font-size: 16px;
+        }
+
+        button:disabled {
+          cursor: not-allowed;
+          opacity: 0.45;
+        }
+
+        .result {
+          margin-top: 30px;
+          text-align: center;
+        }
+
+        .message {
+          font-size: 26px;
+          line-height: 1.35;
+          min-height: 80px;
+        }
+
+        .lockedBox,
+        .paywall,
+        .notice {
+          margin-top: 28px;
+          border: 1px solid rgba(255, 255, 255, 0.13);
+          background: rgba(255, 255, 255, 0.06);
+          border-radius: 18px;
+          padding: 22px;
+        }
+
+        .lockedBox {
+          text-align: left;
+        }
+
+        .lockedTitle {
+          font-weight: 800;
+          font-size: 18px;
+          margin-bottom: 12px;
+        }
+
+        .lockedItems {
+          display: grid;
+          gap: 8px;
+          color: rgba(255, 255, 255, 0.78);
+          font-size: 15px;
+        }
+
+        .lockedBox button,
+        .paywall button {
+          margin-top: 18px;
+          width: 100%;
+        }
+
+        .paywall {
+          text-align: center;
+          background: rgba(0, 0, 0, 0.22);
+        }
+
+        .paywall h2 {
+          font-size: 20px;
+          margin: 0 0 8px;
+        }
+
+        .paywall p {
+          opacity: 0.72;
+          font-size: 14px;
+          line-height: 1.5;
+        }
+
+        .terms {
+          display: flex;
+          align-items: flex-start;
+          justify-content: center;
+          gap: 8px;
+          font-size: 12px;
+          opacity: 0.75;
+          margin-bottom: 14px;
+          cursor: pointer;
+        }
+
+        .terms input {
+          width: auto;
+          margin-top: 2px;
+        }
+
+        a {
+          color: #fff;
+          text-decoration: underline;
+        }
+
+        footer {
+          margin-top: 40px;
+          font-size: 12px;
+          opacity: 0.55;
+          text-align: center;
+        }
+
+        .footerLinks {
+          margin-top: 10px;
+          display: flex;
+          justify-content: center;
+          gap: 14px;
+          flex-wrap: wrap;
+        }
+
+        @keyframes slickyScroll {
+          0% {
+            transform: translateY(0);
+          }
+
+          100% {
+            transform: translateY(-50%);
+          }
+        }
+
+        @media (max-width: 700px) {
+          .liveBox {
+            display: none;
+          }
+
+          .card {
+            padding: 28px 20px;
+          }
+
+          h1 {
+            font-size: 38px;
+          }
+
+          .message {
+            font-size: 22px;
+          }
+        }
+      `}</style>
     </main>
   );
 }
