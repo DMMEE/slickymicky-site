@@ -219,21 +219,21 @@ export default function HomePage() {
 
   return (
     <main className="page">
-      <div className="liveBox">
-        <div className="liveTitle">Live users worldwide</div>
+      <section className="card">
+        <div className="liveBox">
+          <div className="liveTitle">Live users worldwide</div>
 
-        <div className="liveWindow">
-          <div className="liveScroll">
-            {[...LIVE_USERS, ...LIVE_USERS].map((item, index) => (
-              <div className="liveItem" key={`${item}-${index}`}>
-                {item}
-              </div>
-            ))}
+          <div className="liveWindow">
+            <div className="liveScroll">
+              {[...LIVE_USERS, ...LIVE_USERS].map((item, index) => (
+                <div className="liveItem" key={`${item}-${index}`}>
+                  {item}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
 
-      <section className="card">
         <div className="header">
           <div className="eyebrow">Slide into my DMs</div>
 
@@ -370,45 +370,6 @@ export default function HomePage() {
           overflow: hidden;
         }
 
-        .liveBox {
-          position: fixed;
-          top: 18px;
-          right: 18px;
-          width: 260px;
-          height: 140px;
-          border: 1px solid rgba(255, 255, 255, 0.14);
-          background: rgba(0, 0, 0, 0.45);
-          border-radius: 16px;
-          padding: 14px;
-          z-index: 20;
-          box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
-          backdrop-filter: blur(10px);
-        }
-
-        .liveTitle {
-          font-size: 12px;
-          font-weight: 800;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          margin-bottom: 10px;
-        }
-
-        .liveWindow {
-          height: 86px;
-          overflow: hidden;
-        }
-
-        .liveScroll {
-          animation: slickyScroll 18s linear infinite;
-        }
-
-        .liveItem {
-          font-size: 12px;
-          color: rgba(255, 255, 255, 0.72);
-          margin-bottom: 9px;
-          white-space: nowrap;
-        }
-
         .card {
           width: 100%;
           max-width: 760px;
@@ -419,6 +380,44 @@ export default function HomePage() {
           box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
           position: relative;
           z-index: 5;
+        }
+
+        .liveBox {
+          width: 100%;
+          max-width: 520px;
+          height: 78px;
+          margin: 0 auto 22px;
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          background: rgba(0, 0, 0, 0.35);
+          border-radius: 16px;
+          padding: 10px 14px;
+          overflow: hidden;
+        }
+
+        .liveTitle {
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          margin-bottom: 6px;
+          text-align: center;
+        }
+
+        .liveWindow {
+          height: 38px;
+          overflow: hidden;
+          text-align: center;
+        }
+
+        .liveScroll {
+          animation: slickyScroll 18s linear infinite;
+        }
+
+        .liveItem {
+          font-size: 13px;
+          color: rgba(255, 255, 255, 0.72);
+          margin-bottom: 6px;
+          white-space: nowrap;
         }
 
         .header {
@@ -590,12 +589,22 @@ export default function HomePage() {
         }
 
         @media (max-width: 700px) {
-          .liveBox {
-            display: none;
+          .page {
+            padding: 24px 14px;
+            align-items: flex-start;
           }
 
           .card {
-            padding: 28px 20px;
+            padding: 24px 18px;
+          }
+
+          .liveBox {
+            height: 76px;
+            margin-bottom: 20px;
+          }
+
+          .liveItem {
+            font-size: 12px;
           }
 
           h1 {
